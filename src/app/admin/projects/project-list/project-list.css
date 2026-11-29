@@ -71,7 +71,7 @@
   line-height: 1.6;
 }
 
-.add-project {
+.add-project, .add-user {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -89,17 +89,17 @@
   white-space: nowrap;
 }
 
-.add-project:hover {
+.add-project:hover, .add-user:hover {
   transform: translateY(-1px);
   box-shadow: 0 8px 18px rgba(37, 99, 235, .24);
 }
 
-.add-project:focus-visible {
+.add-project:focus-visible, .add-user:focus-visible {
   outline: 3px solid rgba(37, 99, 235, .25);
   outline-offset: 3px;
 }
 
-.add-project span {
+.add-project span, .add-user span {
   font-size: 19px;
   font-weight: 400;
   line-height: 1;
@@ -958,7 +958,7 @@
     gap: 17px;
   }
 
-  .add-project {
+  .add-project , .add-user {
     width: 100%;
   }
 

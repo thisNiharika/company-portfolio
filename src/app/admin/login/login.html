@@ -1,1 +1,57 @@
-<p>login works!</p>
+<main class="login-page">
+  <section class="login-card" aria-labelledby="login-title">
+    <div class="login-card__heading">
+      <p class="login-card__eyebrow"></p>
+      <h1 id="login-title">Login</h1>
+      <!-- <p class="login-card__description">
+        Sign in to manage portfolio projects and page content.
+      </p> -->
+    </div>
+
+    <form (ngSubmit)="submitLogin()" #loginForm="ngForm">
+      <div class="login-field">
+        <label for="admin-username">Username</label>
+        <input
+          id="admin-username"
+          type="text"
+          name="username"
+          class="form-control"
+          [(ngModel)]="username"
+          autocomplete="username"
+          placeholder="Enter admin username"
+          required
+        />
+      </div>
+
+      <div class="login-field">
+        <label for="admin-password">Password</label>
+        <input
+          id="admin-password"
+          type="password"
+          name="password"
+          class="form-control"
+          [(ngModel)]="password"
+          autocomplete="current-password"
+          placeholder="Enter password"
+          required
+        />
+      </div>
+
+      @if (errorMessage) {
+        <p class="login-error" role="alert">{{ errorMessage }}</p>
+      }
+
+      <button
+        type="submit"
+        class="btn btn-dark w-100 login-submit"
+        [disabled]="isSubmitting || !loginForm.valid"
+      >
+        @if (isSubmitting) {
+          Signing in…
+        } @else {
+          Sign in
+        }
+      </button>
+    </form>
+  </section>
+</main>
