@@ -17,14 +17,53 @@
       </p>
     </div>
 <div class="d-flex justify-content-end gap-2">
+<div class="user-dropdown-wrapper">
+
+  <button
+    type="button"
+    class="add-user"
+    (click)="toggleUserMenu()"
+  >
+    <span>+</span>
+    Add User
+    <span class="dropdown-arrow">⌄</span>
+  </button>
+
+  <div
+    class="user-dropdown-menu"
+    *ngIf="userMenuOpen"
+  >
+
     <button
       type="button"
-      class="add-user"
-      
+      class="user-dropdown-item"
+      (click)="createUser()"
     >
-      <span>+</span>
-      Add User
+      <span class="dropdown-icon">＋</span>
+      <span>Create User</span>
     </button>
+
+    <button
+      type="button"
+      class="user-dropdown-item"
+      (click)="manageUsers()"
+    >
+      <span class="dropdown-icon">♙</span>
+      <span>Manage Users</span>
+    </button>
+
+    <button
+      type="button"
+      class="user-dropdown-item"
+      (click)="manageRoles()"
+    >
+      <span class="dropdown-icon">⚙</span>
+      <span>Roles & Permissions</span>
+    </button>
+
+  </div>
+
+</div>
 
     <button
       type="button"

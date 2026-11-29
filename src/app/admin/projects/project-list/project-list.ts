@@ -37,7 +37,7 @@ export class ProjectListComponent implements OnInit {
   deleteModalOpen = false;
 
   selectedProject: Project | null = null;
-
+  userMenuOpen = false;
 
   ngOnInit(): void {
     this.loadProjects();
@@ -250,15 +250,38 @@ export class ProjectListComponent implements OnInit {
       });
 
   }
-editProjectPage(project: Project): void {
-  this.openMenuId = null;
+  editProjectPage(project: Project): void {
+    this.openMenuId = null;
 
-  this.router.navigate([
-    '/admin/projects',
-    project.id,
-    'edit-page'
-  ]);
-}
+    this.router.navigate([
+      '/admin/projects',
+      project.id,
+      'edit-page'
+    ]);
+  }
+
+  toggleUserMenu(): void {
+    this.userMenuOpen = !this.userMenuOpen;
+  }
+
+  closeUserMenu(): void {
+    this.userMenuOpen = false;
+  }
+
+  createUser(): void {
+    this.closeUserMenu();
+    this.router.navigate(['/admin/users/new']);
+  }
+
+  manageUsers(): void {
+    this.closeUserMenu();
+    this.router.navigate(['/admin/users']);
+  }
+
+  manageRoles(): void {
+    this.closeUserMenu();
+    this.router.navigate(['/admin/roles']);
+  }
 
 
 }

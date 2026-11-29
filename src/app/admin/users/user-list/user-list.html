@@ -1,0 +1,112 @@
+
+<div class="users-page">
+
+  <div class="users-header">
+
+    <div>
+      <h1>User Management</h1>
+      <p>Manage administrator accounts and user access.</p>
+    </div>
+
+    <button class="add-user-btn" (click)="addUser()">
+      + Add User
+    </button>
+
+  </div>
+
+  <div class="users-card">
+
+    <div class="users-card-header">
+      <h2>Users</h2>
+      <span>{{ users.length }} users</span>
+    </div>
+
+    <div *ngIf="isLoading" class="loading-state">
+      Loading users...
+    </div>
+
+    <div *ngIf="errorMessage && !isLoading" class="error-state">
+      {{ errorMessage }}
+
+      <button type="button" (click)="loadUsers()">
+        Retry
+      </button>
+    </div>
+
+    <div class="table-wrapper" *ngIf="!isLoading && !errorMessage">
+
+      <table>
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Username</th>
+            <!-- <th>Email</th> -->
+            <th>Role</th>
+            <th>Status</th>
+            <th class="actions-column">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let user of users">
+
+            <td>
+              <div class="user-name">{{ user.name }}</div>
+            </td>
+
+            <td>{{ user.username }}</td>
+
+            <!-- <td>{{ user.email }}</td> -->
+
+            <td>
+              <span class="role-badge">
+                {{ getRoleLabel(user.role) }}
+              </span>
+            </td>
+
+            <td>
+              <span
+                class="status-badge"
+                [class.active]="user.status === 'active'"
+                [class.inactive]="user.status !== 'active'">
+
+                {{ user.status }}
+
+              </span>
+            </td>
+
+            <td class="actions-column">
+
+              <button
+                class="action-btn edit-btn"
+                type="button"
+                (click)="editUser(user)">
+                Edit
+              </button>
+
+              <button
+                class="action-btn delete-btn"
+                type="button"
+                (click)="deleteUser(user)">
+                Delete
+              </button>
+
+            </td>
+
+          </tr>
+
+          <tr *ngIf="users.length === 0">
+            <td colspan="5" class="empty-state">
+              No users found.
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+  </div>
+
+</div>

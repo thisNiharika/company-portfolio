@@ -5,7 +5,10 @@ import {
 } from '@angular/core';
 
 import {
+  NavigationStart,
   NavigationEnd,
+  NavigationCancel,
+  NavigationError,
   Router,
   RouterOutlet
 } from '@angular/router';
@@ -47,6 +50,8 @@ export class App {
   constructor() {
 
     this.updateHeaderVisibility(this.router.url);
+
+    
 
     this.router.events
       .pipe(
@@ -95,6 +100,8 @@ export class App {
       isAdminRoute || isExistingHiddenRoute
     );
   }
+
+  
 
   private normalizeRoute(url: string): string {
 

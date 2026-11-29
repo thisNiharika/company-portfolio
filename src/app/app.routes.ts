@@ -93,9 +93,51 @@ export const routes: Routes = [
       ),
   },
 
-  // FALLBACK
+
+
   {
-    path: '**',
-    redirectTo: 'home',
+    path: 'admin/users/new',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./admin/users/user-form/user-form').then(
+        (m) => m.UserFormComponent
+      ),
   },
+
+  {
+    path: 'admin/users/:id/edit',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./admin/users/user-form/user-form').then(
+        (m) => m.UserFormComponent
+      ),
+  },
+
+  {
+    path: 'admin/roles',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./admin/users/roles/roles').then(
+        (m) => m.RolesComponent
+      ),
+  },
+
+
+  // USER MANAGEMENT - PROTECTED
+  {
+    path: 'admin/users',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./admin/users/user-list/user-list').then(
+        (m) => m.UserListComponent
+      ),
+  },
+
+  // FALLBACK - MUST BE LAST
+// {
+//   path: '**',
+//   redirectTo: 'admin/login',
+// },
+
+
 ];

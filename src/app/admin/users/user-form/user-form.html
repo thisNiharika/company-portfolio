@@ -1,0 +1,159 @@
+
+<div class="user-form-page">
+
+  <div class="page-header">
+    <div>
+      <button class="back-button" type="button" (click)="cancel()">
+        ← Back to Users
+      </button>
+
+      <h1>{{ isEditMode ? 'Edit User' : 'Create User' }}</h1>
+
+      <p>
+        {{ isEditMode
+          ? 'Update user account details.'
+          : 'Create a new account for your administration team.' }}
+      </p>
+    </div>
+  </div>
+
+  <div class="form-card">
+
+    <div *ngIf="isLoading" class="loading-state">
+      Loading user details...
+    </div>
+
+    <form
+      *ngIf="!isLoading"
+      [formGroup]="userForm"
+      (ngSubmit)="saveUser()">
+
+      <div *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+
+      <div class="form-section">
+        <h2>Basic Information</h2>
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="name">Full Name <span>*</span></label>
+
+            <input
+              id="name"
+              type="text"
+              formControlName="name"
+              placeholder="Enter full name">
+
+            <small
+              *ngIf="userForm.controls.name.touched &&
+                     userForm.controls.name.invalid">
+              Name is required.
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label for="username">Username <span>*</span></label>
+
+            <input
+              id="username"
+              type="text"
+              formControlName="username"
+              placeholder="Enter username">
+
+            <small
+              *ngIf="userForm.controls.username.touched &&
+                     userForm.controls.username.invalid">
+              Username is required.
+            </small>
+          </div>
+
+          <!-- <div class="form-group">
+            <label for="email">Email Address <span>*</span></label>
+
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="Enter email address">
+
+            <small
+              *ngIf="userForm.controls.email.touched &&
+                     userForm.controls.email.invalid">
+              Enter a valid email address.
+            </small>
+          </div> -->
+
+          <div class="form-group">
+            <label for="role">Role <span>*</span></label>
+
+            <select id="role" formControlName="role">
+              <option value="admin">Admin</option>
+              <option value="editor">Editor</option>
+              <option value="user">User</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="status">Status</label>
+
+            <select id="status" formControlName="status">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="password">
+              {{ isEditMode ? 'New Password' : 'Password' }}
+              <span *ngIf="!isEditMode">*</span>
+            </label>
+
+            <input
+              id="password"
+              type="password"
+              formControlName="password"
+              [placeholder]="isEditMode
+                ? 'Leave blank to keep existing password'
+                : 'Minimum 8 characters'">
+
+            <small
+              *ngIf="userForm.controls.password.touched &&
+                     userForm.controls.password.invalid">
+              Password must contain at least 8 characters.
+            </small>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="form-footer">
+
+        <button
+          type="button"
+          class="btn-cancel"
+          (click)="cancel()">
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="btn-save"
+          [disabled]="isSaving">
+
+          {{ isSaving
+            ? 'Saving...'
+            : isEditMode
+              ? 'Update User'
+              : 'Create User' }}
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

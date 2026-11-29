@@ -13,7 +13,7 @@
   min-height: 220px;
   padding: 32px 20px;
   box-sizing: border-box;
-  background: rgba(238, 238, 238, 0.92);
+  background: radial-gradient(ellipse at 8% 0%, rgba(37, 99, 235, .055), transparent 34%), var(--admin-canvas);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
 }

@@ -913,6 +913,97 @@
   background: #dbeafe;
 }
 
+/* ========================================
+   ADD USER DROPDOWN
+======================================== */
+
+.user-dropdown-wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.add-user {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.dropdown-arrow {
+  font-size: 12px;
+  margin-left: 2px;
+  transition: transform 0.2s ease;
+}
+
+.user-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 230px;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid #e4e8f0;
+  border-radius: 12px;
+  box-shadow: 0 12px 35px rgba(16, 44, 123, 0.14);
+  z-index: 1000;
+  animation: userDropdownIn 0.18s ease;
+}
+
+.user-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  color: #172033;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.user-dropdown-item:hover {
+  background: #f1f5ff;
+  color: #2a4393;
+}
+
+.dropdown-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: #2a4393;
+  font-size: 17px;
+}
+
+@keyframes userDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 650px) {
+  .user-dropdown-menu {
+    right: 0;
+    min-width: 210px;
+  }
+}
+
 @media (max-width: 900px) {
   .projects-page {
     padding: 24px 18px 42px;
