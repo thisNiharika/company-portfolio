@@ -1,20 +1,25 @@
 
-import {
-  Component,
-  OnInit,
-  inject
-} from '@angular/core';
-
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 
-import { AuthService } from '../../../core/auth/auth.service';
-import { UserService } from '../../../core/services/user';
+interface ApiUser {
+  _id?: string;
+  id?: string;
+  username: string;
+  role: 'admin' | 'editor' | 'viewer';
+  isActive: boolean;
+  expiryDate?: string | null;
+}
 
-import {
-  User,
-  UserRole
-} from '../../../core/models/user';
+interface User {
+  id: string;
+  username: string;
+  role: string;
+  status: 'active' | 'inactive';
+  expiryDate: string | null;
+}
 
 @Component({
   selector: 'app-user-list',
@@ -24,149 +29,88 @@ import {
   styleUrl: './user-list.css'
 })
 export class UserListComponent implements OnInit {
-  private readonly userService = inject(UserService);
-  private readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
 
-  actorRole: UserRole | null =
-    this.authService.getCurrentRole();
+  private http = inject(HttpClient);
+  private router = inject(Router);
+
+  private apiUrl =
+    'https://company-portfolio-api.onrender.com/users';
 
   users: User[] = [];
-
   isLoading = false;
   errorMessage = '';
 
   ngOnInit(): void {
-    if (
-      !this.actorRole ||
-      this.actorRole === 'viewer'
-    ) {
-      void this.router.navigate(['/admin/projects']);
-      return;
-    }
-
     this.loadUsers();
-  }
-
-  get canCreateUsers(): boolean {
-    return (
-      this.actorRole === 'admin' ||
-      this.actorRole === 'editor'
-    );
   }
 
   loadUsers(): void {
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.userService.getUsers().subscribe({
-      next: (data: User[]) => {
-        this.users = data;
+    this.http.get<ApiUser[]>(this.apiUrl).subscribe({
+      next: (data) => {
+        this.users = data.map(user => ({
+          id: user._id || user.id || '',
+          username: user.username,
+          role: user.role,
+          status: user.isActive ? 'active' : 'inactive',
+          expiryDate: user.expiryDate ?? null
+        }));
+
         this.isLoading = false;
+        console.log('Users loaded:', this.users);
       },
-
-      error: (error: unknown) => {
+      error: (error) => {
         console.error('Load users error:', error);
-
         this.errorMessage =
-          this.getErrorMessage(
-            error,
-            'Unable to load users.'
-          );
-
+          error?.error?.message || 'Unable to load users.';
         this.isLoading = false;
       }
     });
   }
 
   addUser(): void {
-    if (!this.canCreateUsers) {
-      return;
-    }
-
-    void this.router.navigate(['/admin/users/new']);
+    this.router.navigate(['/admin/users/new']);
   }
 
   editUser(user: User): void {
-    if (!this.canManageUser(user)) {
-      return;
-    }
-
-    void this.router.navigate([
+    this.router.navigate([
       '/admin/users',
       user.id,
       'edit'
     ]);
   }
 
-  canManageUser(user: User): boolean {
-    if (this.actorRole === 'admin') {
-      return true;
-    }
-
-    return (
-      this.actorRole === 'editor' &&
-      user.role === 'viewer'
-    );
-  }
-
   deleteUser(user: User): void {
-    if (!this.canManageUser(user)) {
-      return;
-    }
-
     const confirmed = confirm(
       `Are you sure you want to delete ${user.username}?`
     );
 
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed) return;
 
-    this.userService.deleteUser(user.id).subscribe({
+    this.http.delete(`${this.apiUrl}/${user.id}`).subscribe({
       next: () => {
         this.users = this.users.filter(
-          item => item.id !== user.id
+          existingUser => existingUser.id !== user.id
         );
       },
-
-      error: (error: unknown) => {
+      error: (error) => {
         console.error('Delete user error:', error);
-
         alert(
-          this.getErrorMessage(
-            error,
-            'Unable to delete user.'
-          )
+          error?.error?.message || 'Unable to delete user.'
         );
       }
     });
   }
 
-  getRoleLabel(role: UserRole): string {
-    return role.charAt(0).toUpperCase() + role.slice(1);
+  backToProjects(): void {
+    this.router.navigate(['/admin/projects']);
   }
 
-  private getErrorMessage(
-    error: unknown,
-    fallback: string
-  ): string {
-    const response = error as {
-      error?: {
-        message?: string | string[];
-      };
-    };
-
-    const message = response?.error?.message;
-
-    if (Array.isArray(message)) {
-      return message.join(', ');
-    }
-
-    if (typeof message === 'string' && message.trim()) {
-      return message;
-    }
-
-    return fallback;
+  getRoleLabel(role: string): string {
+    return role
+      ? role.charAt(0).toUpperCase() + role.slice(1)
+      : 'Unknown';
   }
 }

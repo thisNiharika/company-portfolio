@@ -1,79 +1,44 @@
 
 <div class="users-page">
 
-  <!-- HEADER -->
-  <header class="users-header">
-
+  <div class="users-header">
     <div>
       <h1>User Management</h1>
-
-      <p>
-        Manage Admin, Editor and Viewer accounts.
-      </p>
+      <p>Manage user accounts and access.</p>
     </div>
 
     <button
-      *ngIf="canCreateUsers"
       type="button"
       class="add-user-btn"
-      (click)="addUser()"
-    >
+      (click)="addUser()">
       + Add User
     </button>
+  </div>
 
-  </header>
-
-
-  <!-- USERS CARD -->
-  <section class="users-card">
+  <div class="users-card">
 
     <div class="users-card-header">
-
       <h2>Users</h2>
-
-      <span>
-        {{ users.length }}
-        {{ users.length === 1 ? 'user' : 'users' }}
-      </span>
-
+      <span>{{ users.length }} users</span>
     </div>
 
-
-    <!-- LOADING -->
-    <div
-      *ngIf="isLoading"
-      class="loading-state"
-    >
+    <div *ngIf="isLoading" class="loading-state">
       Loading users...
     </div>
 
-
-    <!-- ERROR -->
-    <div
-      *ngIf="errorMessage && !isLoading"
-      class="error-state"
-    >
-
+    <div *ngIf="errorMessage && !isLoading" class="error-state">
       {{ errorMessage }}
 
-      <button
-        type="button"
-        (click)="loadUsers()"
-      >
+      <button type="button" (click)="loadUsers()">
         Retry
       </button>
-
     </div>
 
-
-    <!-- TABLE -->
     <div
       class="table-wrapper"
-      *ngIf="!isLoading && !errorMessage"
-    >
+      *ngIf="!isLoading && !errorMessage">
 
       <table>
-
         <thead>
           <tr>
             <th>Username</th>
@@ -84,82 +49,59 @@
           </tr>
         </thead>
 
-
         <tbody>
 
           <tr *ngFor="let user of users">
 
-            <!-- USERNAME -->
             <td>
               <div class="user-name">
                 {{ user.username }}
               </div>
             </td>
 
-
-            <!-- ROLE -->
             <td>
               <span class="role-badge">
                 {{ getRoleLabel(user.role) }}
               </span>
             </td>
 
-
-            <!-- STATUS -->
             <td>
               <span
                 class="status-badge"
-                [class.active]="user.isActive"
-                [class.inactive]="!user.isActive"
-              >
-                {{ user.isActive ? 'Active' : 'Inactive' }}
+                [class.active]="user.status === 'active'"
+                [class.inactive]="user.status === 'inactive'">
+
+                {{ user.status }}
+
               </span>
             </td>
 
-
-            <!-- EXPIRY -->
             <td>
-              {{
-                user.expiryDate
-                  ? (user.expiryDate | date:'mediumDate')
-                  : 'No expiry'
-              }}
+              {{ user.expiryDate
+                ? (user.expiryDate | date:'dd MMM yyyy')
+                : 'No expiry' }}
             </td>
 
-
-            <!-- ACTIONS -->
             <td class="actions-column">
 
-              <ng-container *ngIf="canManageUser(user)">
+              <button
+                type="button"
+                class="action-btn edit-btn"
+                (click)="editUser(user)">
+                Edit
+              </button>
 
-                <button
-                  class="action-btn edit-btn"
-                  type="button"
-                  (click)="editUser(user)"
-                >
-                  Edit
-                </button>
-
-                <button
-                  class="action-btn delete-btn"
-                  type="button"
-                  (click)="deleteUser(user)"
-                >
-                  Delete
-                </button>
-
-              </ng-container>
-
-              <span *ngIf="!canManageUser(user)">
-                —
-              </span>
+              <button
+                type="button"
+                class="action-btn delete-btn"
+                (click)="deleteUser(user)">
+                Delete
+              </button>
 
             </td>
 
           </tr>
 
-
-          <!-- EMPTY -->
           <tr *ngIf="users.length === 0">
             <td colspan="5" class="empty-state">
               No users found.
@@ -167,11 +109,10 @@
           </tr>
 
         </tbody>
-
       </table>
 
     </div>
 
-  </section>
+  </div>
 
 </div>
