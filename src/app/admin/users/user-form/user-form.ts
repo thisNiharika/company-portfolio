@@ -1,7 +1,8 @@
-
 import {
   Component,
   OnInit,
+  ChangeDetectorRef,
+  NgZone,
   inject
 } from '@angular/core';
 
@@ -46,6 +47,8 @@ import { PortfolioProjectRecord } from '../../../core/services/portfolio-filter.
 })
 export class UserFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly ngZone = inject(NgZone);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -174,29 +177,37 @@ export class UserFormComponent implements OnInit {
       .loadProjects()
       .subscribe({
         next: (projects: PortfolioProjectRecord[]) => {
-          this.filterOptions = {
-            years:
-              this.portfolioFilterService.getUniqueYears(projects),
+          this.ngZone.run(() => {
+            this.filterOptions = {
+              years:
+                this.portfolioFilterService.getUniqueYears(projects),
 
-            domains:
-              this.portfolioFilterService.getUniqueDomains(projects),
+              domains:
+                this.portfolioFilterService.getUniqueDomains(projects),
 
-            clients:
-              this.portfolioFilterService.getUniqueClients(projects),
+              clients:
+                this.portfolioFilterService.getUniqueClients(projects),
 
-            locations:
-              this.portfolioFilterService.getUniqueLocations(projects),
+              locations:
+                this.portfolioFilterService.getUniqueLocations(projects),
 
-            technologies:
-              this.portfolioFilterService.getUniqueTechnologies(projects)
-          };
+              technologies:
+                this.portfolioFilterService.getUniqueTechnologies(projects)
+            };
+
+            this.cdr.detectChanges();
+          });
         },
 
         error: (error: unknown) => {
           console.error('Failed to load filter options:', error);
 
-          this.filterOptionsError =
-            'Unable to load portfolio filter options. You can still create the Viewer without default filters.';
+          this.ngZone.run(() => {
+            this.filterOptionsError =
+              'Unable to load portfolio filter options. You can still create the Viewer without default filters.';
+
+            this.cdr.detectChanges();
+          });
         }
       });
   }
@@ -291,35 +302,46 @@ export class UserFormComponent implements OnInit {
       .getUserById(this.userId)
       .pipe(
         finalize(() => {
-          this.isLoading = false;
+          this.ngZone.run(() => {
+            this.isLoading = false;
+            this.cdr.detectChanges();
+          });
         })
       )
       .subscribe({
         next: (user: User) => {
-          this.userForm.patchValue({
-            username: user.username,
-            role: user.role,
-            isActive: user.isActive,
-            expiryDate: this.formatDateInput(user.expiryDate)
-          });
+          this.ngZone.run(() => {
+            this.userForm.patchValue({
+              username: user.username,
+              role: user.role,
+              isActive: user.isActive,
+              expiryDate: this.formatDateInput(user.expiryDate)
+            });
 
-          this.selectedFilters = {
-            years: user.defaultFilters?.years ?? [],
-            domains: user.defaultFilters?.domains ?? [],
-            clients: user.defaultFilters?.clients ?? [],
-            locations: user.defaultFilters?.locations ?? [],
-            technologies: user.defaultFilters?.technologies ?? []
-          };
+            this.selectedFilters = {
+              years: [...(user.defaultFilters?.years ?? [])],
+              domains: [...(user.defaultFilters?.domains ?? [])],
+              clients: [...(user.defaultFilters?.clients ?? [])],
+              locations: [...(user.defaultFilters?.locations ?? [])],
+              technologies: [...(user.defaultFilters?.technologies ?? [])]
+            };
+
+            this.cdr.detectChanges();
+          });
         },
 
         error: (error: unknown) => {
           console.error('Load user error:', error);
 
-          this.errorMessage =
-            this.getErrorMessage(
-              error,
-              'Unable to load user details.'
-            );
+          this.ngZone.run(() => {
+            this.errorMessage =
+              this.getErrorMessage(
+                error,
+                'Unable to load user details.'
+              );
+
+            this.cdr.detectChanges();
+          });
         }
       });
   }
@@ -416,7 +438,10 @@ export class UserFormComponent implements OnInit {
         .updateUser(this.userId, updatePayload)
         .pipe(
           finalize(() => {
-            this.isSaving = false;
+            this.ngZone.run(() => {
+              this.isSaving = false;
+              this.cdr.detectChanges();
+            });
           })
         )
         .subscribe({
@@ -427,11 +452,15 @@ export class UserFormComponent implements OnInit {
           error: (error: unknown) => {
             console.error('Update user error:', error);
 
-            this.errorMessage =
-              this.getErrorMessage(
-                error,
-                'Unable to update user. Please try again.'
-              );
+            this.ngZone.run(() => {
+              this.errorMessage =
+                this.getErrorMessage(
+                  error,
+                  'Unable to update user. Please try again.'
+                );
+
+              this.cdr.detectChanges();
+            });
           }
         });
 
@@ -442,7 +471,10 @@ export class UserFormComponent implements OnInit {
       .createUser(payload)
       .pipe(
         finalize(() => {
-          this.isSaving = false;
+          this.ngZone.run(() => {
+            this.isSaving = false;
+            this.cdr.detectChanges();
+          });
         })
       )
       .subscribe({
@@ -453,11 +485,15 @@ export class UserFormComponent implements OnInit {
         error: (error: unknown) => {
           console.error('Create user error:', error);
 
-          this.errorMessage =
-            this.getErrorMessage(
-              error,
-              'Unable to create user. Please try again.'
-            );
+          this.ngZone.run(() => {
+            this.errorMessage =
+              this.getErrorMessage(
+                error,
+                'Unable to create user. Please try again.'
+              );
+
+            this.cdr.detectChanges();
+          });
         }
       });
   }
