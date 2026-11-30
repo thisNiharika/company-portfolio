@@ -28,7 +28,7 @@ export class AuthService {
 
   login(username: string, password: string): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(
-      'http://localhost:3000/auth/login',
+      'https://company-portfolio-api.onrender.com/auth/login',
       { username, password }
     ).pipe(
       tap(response => {
