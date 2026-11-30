@@ -1,9 +1,10 @@
 
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
-// import { adminAuthGuard } from './core/auth/admin-auth.guard';
+import { roleGuard } from './core/auth/role.guard';
 
 export const routes: Routes = [
+
   {
     path: '',
     redirectTo: 'home',
@@ -17,10 +18,9 @@ export const routes: Routes = [
       import('./admin/login/login').then((m) => m.Login),
   },
 
-  // ALL PORTFOLIO PAGES - PROTECTED
+  // PUBLIC PORTFOLIO
   {
     path: 'home',
-    // canActivate: [authGuard],
     loadComponent: () =>
       import('./public/home/home').then((m) => m.Home),
   },
@@ -45,16 +45,20 @@ export const routes: Routes = [
       ),
   },
 
-  // ADMIN - PROTECTED
+  // ADMIN AND EDITOR DASHBOARD
   {
     path: 'admin/dashboard',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['admin', 'editor'] },
     loadComponent: () =>
       import('./admin/dashboard/dashboard').then((m) => m.Dashboard),
   },
+
+  // PROJECT MANAGEMENT
   {
     path: 'admin/projects',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['admin', 'editor'] },
     loadComponent: () =>
       import('./admin/projects/project-list/project-list').then(
         (m) => m.ProjectListComponent,
@@ -62,7 +66,8 @@ export const routes: Routes = [
   },
   {
     path: 'admin/projects/new',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['admin', 'editor'] },
     loadComponent: () =>
       import('./admin/projects/project-form/project-form').then(
         (m) => m.ProjectForm,
@@ -70,7 +75,8 @@ export const routes: Routes = [
   },
   {
     path: 'admin/projects/:id/builder',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['admin', 'editor'] },
     loadComponent: () =>
       import('./admin/projects/project-builder/project-builder').then(
         (m) => m.ProjectBuilder,
@@ -78,7 +84,8 @@ export const routes: Routes = [
   },
   {
     path: 'admin/projects/:id/edit',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['admin', 'editor'] },
     loadComponent: () =>
       import('./admin/projects/project-form/project-form').then(
         (m) => m.ProjectForm,
@@ -86,50 +93,41 @@ export const routes: Routes = [
   },
   {
     path: 'admin/projects/:id/edit-page',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['admin', 'editor'] },
     loadComponent: () =>
       import('./admin/projects/edit-page/edit-page').then(
         (m) => m.EditPageComponent,
       ),
   },
 
-
-
+  // USER MANAGEMENT
   {
     path: 'admin/users/new',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['admin', 'editor'] },
     loadComponent: () =>
       import('./admin/users/user-form/user-form').then(
-        (m) => m.UserFormComponent
+        (m) => m.UserFormComponent,
       ),
   },
-
   {
     path: 'admin/users/:id/edit',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['admin', 'editor'] },
     loadComponent: () =>
       import('./admin/users/user-form/user-form').then(
-        (m) => m.UserFormComponent
+        (m) => m.UserFormComponent,
       ),
   },
-
-
-
-  // USER MANAGEMENT - PROTECTED
   {
     path: 'admin/users',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['admin', 'editor'] },
     loadComponent: () =>
       import('./admin/users/user-list/user-list').then(
-        (m) => m.UserListComponent
+        (m) => m.UserListComponent,
       ),
   },
-
-  // FALLBACK - MUST BE LAST
-// {
-//   path: '**',
-//   redirectTo: 'admin/login',
-// },
-
 
 ];

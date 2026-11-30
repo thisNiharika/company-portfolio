@@ -512,6 +512,60 @@ transition: all 0.3s ease-in-out;
 .humburger .hb_menu:hover{
 filter: brightness(0) saturate(100%) invert(49%) sepia(71%) saturate(2872%) hue-rotate(193deg) brightness(96%) contrast(98%);
 }
+
+/* Hamburger menu */
+.humburger {
+    position: relative;
+}
+
+.hb_menu_trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.hb_menu_dropdown {
+    position: absolute;
+    top: calc(100% + 14px);
+    right: 0;
+    z-index: 9999;
+    width: 190px;
+    padding: 8px;
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.hb_menu_logout {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #313842;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease;
+}
+
+.hb_menu_logout:hover {
+    background: #f0f7ff;
+    color: #318bf2;
+}
+
+.logout-arrow {
+    font-size: 18px;
+}
+
 @media screen and (max-width: 1400px) {
     .hdfrt_bottom .techList ul.year_list{
         padding-right: clamp(40px, 3.93vw, 55px);

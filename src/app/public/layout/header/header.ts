@@ -5,6 +5,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
 import { NavigationEnd } from '@angular/router';
+import { AuthService } from '../../../core/auth/auth.service';
 import { filter, Subscription } from 'rxjs';
 import { PortfolioFilterService } from '../../../core/services/portfolio-filter.service';
 gsap.registerPlugin(MorphSVGPlugin);
@@ -48,6 +49,7 @@ export class Header implements AfterViewInit, OnDestroy {
 
   private readonly portfolioFilterService = inject(PortfolioFilterService);
   private readonly ngZone = inject(NgZone);
+  private readonly authService = inject(AuthService);
   private routerEventsSubscription?: Subscription;
   private projectsSubscription?: Subscription;
   private applyButton?: HTMLButtonElement;
@@ -57,6 +59,7 @@ export class Header implements AfterViewInit, OnDestroy {
   private globalSearch = '';
   // ================================ Filter Btn
   isFilterOpen = false;
+  isHamburgerMenuOpen = false;
 
   private filterShape?: ElementRef<SVGPathElement>;
 private filterBarsTarget?: ElementRef<SVGPathElement>;
@@ -145,15 +148,17 @@ private initFilterAnimation(): void {
     }
   }
 
-  @HostListener('document:click')
-  closeFilterOutside(): void {
-    if (!this.isFilterOpen) {
-      return;
-    }
+@HostListener('document:click')
+closeFilterOutside(): void {
+  this.isHamburgerMenuOpen = false;
 
-    this.isFilterOpen = false;
-    this.filterTimeline?.reverse();
+  if (!this.isFilterOpen) {
+    return;
   }
+
+  this.isFilterOpen = false;
+  this.filterTimeline?.reverse();
+}
   // ================================ Filter Btn
   // ================================ Left Side
   activeFilter: FilterType = 'year';
@@ -675,5 +680,20 @@ resetLocations(): void {
     });
   }
   // ================================== Scroll Top
-  
+ 
+  toggleHamburgerMenu(event: MouseEvent): void {
+  event.stopPropagation();
+  this.isHamburgerMenuOpen = !this.isHamburgerMenuOpen;
+}
+
+logoutViewer(): void {
+  this.isHamburgerMenuOpen = false;
+
+  this.authService.logout();
+
+  void this.router.navigateByUrl('/admin/login');
+}
+
+
+
 }

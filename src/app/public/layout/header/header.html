@@ -355,9 +355,41 @@
             </div>
         </div>
     }
-    <div class="humburger route-animate animate-fade-up" style="--route-delay: 320ms; --route-duration: 800ms;">
-        <img class="hb_menu pointer" src="assets/images/menu.svg" alt="Menu Icon" />
-    </div>
+<div
+    class="humburger route-animate animate-fade-up"
+    style="--route-delay: 320ms; --route-duration: 800ms;"
+>
+    <button
+        type="button"
+        class="hb_menu_trigger"
+        aria-label="Open menu"
+        [attr.aria-expanded]="isHamburgerMenuOpen"
+        (click)="toggleHamburgerMenu($event)"
+    >
+        <img
+            class="hb_menu pointer"
+            src="assets/images/menu.svg"
+            alt="Menu Icon"
+        />
+    </button>
+
+    @if (isHamburgerMenuOpen) {
+        <div
+            class="hb_menu_dropdown route-animate animate-fade-up"
+            style="--route-delay: 0ms; --route-duration: 400ms;"
+            (click)="$event.stopPropagation()"
+        >
+            <button
+                type="button"
+                class="hb_menu_logout"
+                (click)="logoutViewer()"
+            >
+                <span>Logout</span>
+                <span class="logout-arrow">→</span>
+            </button>
+        </div>
+    }
+</div>
 </header>
 
 <button
