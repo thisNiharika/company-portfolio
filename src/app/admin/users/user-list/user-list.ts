@@ -1,5 +1,12 @@
 
-import { Component, OnInit, inject } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ChangeDetectorRef,
+  NgZone,
+  inject
+} from '@angular/core';
+
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -32,6 +39,8 @@ export class UserListComponent implements OnInit {
 
   private http = inject(HttpClient);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  private zone = inject(NgZone);
 
   private apiUrl =
     'https://company-portfolio-api.onrender.com/users';
@@ -49,24 +58,40 @@ export class UserListComponent implements OnInit {
     this.errorMessage = '';
 
     this.http.get<ApiUser[]>(this.apiUrl).subscribe({
-      next: (data) => {
-        this.users = data.map(user => ({
-          id: user._id || user.id || '',
-          username: user.username,
-          role: user.role,
-          status: user.isActive ? 'active' : 'inactive',
-          expiryDate: user.expiryDate ?? null
-        }));
 
-        this.isLoading = false;
-        console.log('Users loaded:', this.users);
+      next: (data) => {
+        console.log('USERS API RESPONSE:', data);
+
+        this.zone.run(() => {
+          this.users = data.map(user => ({
+            id: user._id || user.id || '',
+            username: user.username,
+            role: user.role,
+            status: user.isActive ? 'active' : 'inactive',
+            expiryDate: user.expiryDate ?? null
+          }));
+
+          this.isLoading = false;
+
+          this.cdr.detectChanges();
+
+          console.log('USERS DISPLAY DATA:', this.users);
+        });
       },
+
       error: (error) => {
         console.error('Load users error:', error);
-        this.errorMessage =
-          error?.error?.message || 'Unable to load users.';
-        this.isLoading = false;
+
+        this.zone.run(() => {
+          this.users = [];
+          this.isLoading = false;
+          this.errorMessage =
+            error?.error?.message || 'Unable to load users.';
+
+          this.cdr.detectChanges();
+        });
       }
+
     });
   }
 
@@ -90,17 +115,18 @@ export class UserListComponent implements OnInit {
     if (!confirmed) return;
 
     this.http.delete(`${this.apiUrl}/${user.id}`).subscribe({
+
       next: () => {
-        this.users = this.users.filter(
-          existingUser => existingUser.id !== user.id
-        );
+        this.loadUsers();
       },
+
       error: (error) => {
         console.error('Delete user error:', error);
         alert(
           error?.error?.message || 'Unable to delete user.'
         );
       }
+
     });
   }
 
