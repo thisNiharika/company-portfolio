@@ -32,7 +32,7 @@ export class UserFormComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
-  private apiUrl = 'http://localhost:3000/users';
+  private apiUrl = 'https://company-portfolio-api.onrender.com/users';
 
   isEditMode = false;
   isLoading = false;

@@ -23,7 +23,7 @@ export class RolesComponent {
   private http = inject(HttpClient);
   private router = inject(Router);
 
-  private apiUrl = 'http://localhost:3000/roles';
+  private apiUrl = 'https://company-portfolio-api.onrender.com/roles';
 
   roles: Role[] = [];
   isLoading = false;

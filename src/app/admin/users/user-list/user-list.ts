@@ -25,7 +25,7 @@ export class UserListComponent implements OnInit {
   private http = inject(HttpClient);
   private router = inject(Router);
 
-  private apiUrl = 'http://localhost:3000/users';
+  private apiUrl = 'https://company-portfolio-api.onrender.com/users';
 
   users: User[] = [];
   isLoading = false;

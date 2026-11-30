@@ -2,6 +2,8 @@
 .users-page {
   padding: 30px;
   color: #202633;
+  width: min(100%, 1440px);
+  margin: 15px auto;
 }
 
 .users-header {
