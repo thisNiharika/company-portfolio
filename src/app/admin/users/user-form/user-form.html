@@ -1,112 +1,120 @@
 
 <div class="user-form-page">
 
-  <div class="page-header">
-    <div>
-      <button class="back-button" type="button" (click)="cancel()">
-        ← Back to Users
-      </button>
+  <!-- PAGE HEADER -->
+  <header class="page-header">
+
+    <button
+      type="button"
+      class="back-button"
+      (click)="cancel()"
+    >
+      ← Back to Users
+    </button>
+
+    <div class="page-heading">
+      <span class="page-eyebrow">USER MANAGEMENT</span>
 
       <h1>{{ isEditMode ? 'Edit User' : 'Create User' }}</h1>
 
       <p>
-        {{ isEditMode
-          ? 'Update user account details.'
-          : 'Create a new account for your administration team.' }}
+        {{
+          isEditMode
+            ? 'Update account information and Viewer preferences.'
+            : 'Create an account and assign the appropriate access.'
+        }}
       </p>
     </div>
-  </div>
 
+  </header>
+
+
+  <!-- FORM CARD -->
   <div class="form-card">
 
+    <!-- LOADING -->
     <div *ngIf="isLoading" class="loading-state">
+      <span class="loader"></span>
       Loading user details...
     </div>
+
 
     <form
       *ngIf="!isLoading"
       [formGroup]="userForm"
-      (ngSubmit)="saveUser()">
+      (ngSubmit)="saveUser()"
+      novalidate
+    >
 
-      <div *ngIf="errorMessage" class="error-message">
+      <!-- ERROR -->
+      <div
+        *ngIf="errorMessage"
+        class="error-message"
+        role="alert"
+      >
         {{ errorMessage }}
       </div>
 
-      <div class="form-section">
-        <h2>Basic Information</h2>
+
+      <!-- ACCOUNT DETAILS -->
+      <section class="form-section">
+
+        <div class="section-heading">
+          <div class="section-icon">01</div>
+
+          <div>
+            <h2>Account details</h2>
+            <p>Enter the login information for this user.</p>
+          </div>
+        </div>
+
 
         <div class="form-grid">
 
+          <!-- USERNAME -->
           <div class="form-group">
-            <label for="name">Full Name <span>*</span></label>
 
-            <input
-              id="name"
-              type="text"
-              formControlName="name"
-              placeholder="Enter full name">
-
-            <small
-              *ngIf="userForm.controls.name.touched &&
-                     userForm.controls.name.invalid">
-              Name is required.
-            </small>
-          </div>
-
-          <div class="form-group">
-            <label for="username">Username <span>*</span></label>
+            <label for="username">
+              Username <span>*</span>
+            </label>
 
             <input
               id="username"
               type="text"
               formControlName="username"
-              placeholder="Enter username">
+              placeholder="Enter username"
+              autocomplete="username"
+            />
 
             <small
-              *ngIf="userForm.controls.username.touched &&
-                     userForm.controls.username.invalid">
+              *ngIf="
+                userForm.controls.username.touched &&
+                userForm.controls.username.hasError('required')
+              "
+              class="field-error"
+            >
               Username is required.
             </small>
-          </div>
-
-          <!-- <div class="form-group">
-            <label for="email">Email Address <span>*</span></label>
-
-            <input
-              id="email"
-              type="email"
-              formControlName="email"
-              placeholder="Enter email address">
 
             <small
-              *ngIf="userForm.controls.email.touched &&
-                     userForm.controls.email.invalid">
-              Enter a valid email address.
+              *ngIf="
+                userForm.controls.username.touched &&
+                userForm.controls.username.hasError('maxlength')
+              "
+              class="field-error"
+            >
+              Username cannot exceed 120 characters.
             </small>
-          </div> -->
 
-          <div class="form-group">
-            <label for="role">Role <span>*</span></label>
-
-            <select id="role" formControlName="role">
-              <option value="admin">Admin</option>
-              <option value="editor">Editor</option>
-              <option value="user">User</option>
-            </select>
           </div>
 
-          <div class="form-group">
-            <label for="status">Status</label>
 
-            <select id="status" formControlName="status">
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-            </select>
-          </div>
-
+          <!-- PASSWORD -->
           <div class="form-group">
+
             <label for="password">
               {{ isEditMode ? 'New Password' : 'Password' }}
+
               <span *ngIf="!isEditMode">*</span>
             </label>
 
@@ -114,43 +122,402 @@
               id="password"
               type="password"
               formControlName="password"
-              [placeholder]="isEditMode
-                ? 'Leave blank to keep existing password'
-                : 'Minimum 8 characters'">
+              [placeholder]="
+                isEditMode
+                  ? 'Leave blank to keep current password'
+                  : 'Minimum 8 characters'
+              "
+              [autocomplete]="
+                isEditMode ? 'new-password' : 'new-password'
+              "
+            />
 
             <small
-              *ngIf="userForm.controls.password.touched &&
-                     userForm.controls.password.invalid">
+              *ngIf="
+                userForm.controls.password.touched &&
+                userForm.controls.password.hasError('required')
+              "
+              class="field-error"
+            >
+              Password is required.
+            </small>
+
+            <small
+              *ngIf="
+                userForm.controls.password.touched &&
+                userForm.controls.password.hasError('minlength')
+              "
+              class="field-error"
+            >
               Password must contain at least 8 characters.
             </small>
+
+          </div>
+
+
+          <!-- ROLE -->
+          <div class="form-group">
+
+            <label for="role">
+              Role <span>*</span>
+            </label>
+
+            <select
+              id="role"
+              formControlName="role"
+              [disabled]="allowedRoles.length === 1"
+              (change)="onRoleChange()"
+            >
+
+              <option
+                *ngFor="let role of allowedRoles"
+                [value]="role"
+              >
+                {{ getRoleLabel(role) }}
+              </option>
+
+            </select>
+
+            <small class="field-hint">
+              {{
+                actorRole === 'editor'
+                  ? 'Editors can create Viewer accounts only.'
+                  : 'Choose one of the three fixed CMS roles.'
+              }}
+            </small>
+
+          </div>
+
+
+          <!-- STATUS -->
+          <div class="form-group">
+
+            <label>Account status</label>
+
+            <label class="status-toggle">
+
+              <input
+                type="checkbox"
+                formControlName="isActive"
+              />
+
+              <span class="toggle-track"></span>
+
+              <span class="toggle-label">
+                {{
+                  userForm.controls.isActive.value
+                    ? 'Active'
+                    : 'Inactive'
+                }}
+              </span>
+
+            </label>
+
+            <small class="field-hint">
+              Inactive users cannot access protected API endpoints.
+            </small>
+
           </div>
 
         </div>
-      </div>
 
-      <div class="form-footer">
+      </section>
+
+
+      <!-- VIEWER DEFAULT FILTERS -->
+      <section
+        class="form-section viewer-section"
+        *ngIf="showViewerSettings"
+      >
+
+        <div class="section-heading">
+
+          <div class="section-icon viewer-icon">02</div>
+
+          <div>
+            <h2>Viewer default filters</h2>
+
+            <p>
+              Choose which portfolio filters should be selected
+              when this Viewer opens the portfolio.
+            </p>
+          </div>
+
+        </div>
+
+
+        <div class="filter-information">
+          <span class="info-icon">i</span>
+
+          <p>
+            These are starting preferences, not access restrictions.
+            Viewers can change or clear these filters whenever they want.
+          </p>
+
+        </div>
+
+
+        <div
+          *ngIf="filterOptionsError"
+          class="filter-warning"
+        >
+          {{ filterOptionsError }}
+        </div>
+
+
+        <!-- YEAR -->
+        <div class="filter-group">
+
+          <div class="filter-heading">
+            <h3>Year</h3>
+            <span>{{ selectedFilters.years.length }} selected</span>
+          </div>
+
+          <div
+            class="filter-options"
+            *ngIf="filterOptions.years.length; else noYears"
+          >
+
+            <label
+              class="filter-option"
+              *ngFor="let year of filterOptions.years"
+            >
+
+              <input
+                type="checkbox"
+                [checked]="selectedFilters.years.includes(year)"
+                (change)="toggleYear(year, $event)"
+              />
+
+              <span>{{ year }}</span>
+
+            </label>
+
+          </div>
+
+          <ng-template #noYears>
+            <p class="no-options">No year options found.</p>
+          </ng-template>
+
+        </div>
+
+
+        <!-- DOMAIN -->
+        <div class="filter-group">
+
+          <div class="filter-heading">
+            <h3>Domain</h3>
+            <span>{{ selectedFilters.domains.length }} selected</span>
+          </div>
+
+          <div
+            class="filter-options"
+            *ngIf="filterOptions.domains.length; else noDomains"
+          >
+
+            <label
+              class="filter-option"
+              *ngFor="let domain of filterOptions.domains"
+            >
+
+              <input
+                type="checkbox"
+                [checked]="selectedFilters.domains.includes(domain)"
+                (change)="toggleStringFilter('domains', domain, $event)"
+              />
+
+              <span>{{ domain }}</span>
+
+            </label>
+
+          </div>
+
+          <ng-template #noDomains>
+            <p class="no-options">No domain options found.</p>
+          </ng-template>
+
+        </div>
+
+
+        <!-- CLIENT -->
+        <div class="filter-group">
+
+          <div class="filter-heading">
+            <h3>Client</h3>
+            <span>{{ selectedFilters.clients.length }} selected</span>
+          </div>
+
+          <div
+            class="filter-options"
+            *ngIf="filterOptions.clients.length; else noClients"
+          >
+
+            <label
+              class="filter-option"
+              *ngFor="let client of filterOptions.clients"
+            >
+
+              <input
+                type="checkbox"
+                [checked]="selectedFilters.clients.includes(client)"
+                (change)="toggleStringFilter('clients', client, $event)"
+              />
+
+              <span>{{ client }}</span>
+
+            </label>
+
+          </div>
+
+          <ng-template #noClients>
+            <p class="no-options">No client options found.</p>
+          </ng-template>
+
+        </div>
+
+
+        <!-- LOCATION -->
+        <div class="filter-group">
+
+          <div class="filter-heading">
+            <h3>Location / Geo Scope</h3>
+            <span>{{ selectedFilters.locations.length }} selected</span>
+          </div>
+
+          <div
+            class="filter-options"
+            *ngIf="filterOptions.locations.length; else noLocations"
+          >
+
+            <label
+              class="filter-option"
+              *ngFor="let location of filterOptions.locations"
+            >
+
+              <input
+                type="checkbox"
+                [checked]="selectedFilters.locations.includes(location)"
+                (change)="toggleStringFilter('locations', location, $event)"
+              />
+
+              <span>{{ location }}</span>
+
+            </label>
+
+          </div>
+
+          <ng-template #noLocations>
+            <p class="no-options">No location options found.</p>
+          </ng-template>
+
+        </div>
+
+
+        <!-- TECHNOLOGY -->
+        <div class="filter-group">
+
+          <div class="filter-heading">
+            <h3>Technology</h3>
+            <span>{{ selectedFilters.technologies.length }} selected</span>
+          </div>
+
+          <div
+            class="filter-options"
+            *ngIf="filterOptions.technologies.length; else noTechnologies"
+          >
+
+            <label
+              class="filter-option"
+              *ngFor="let technology of filterOptions.technologies"
+            >
+
+              <input
+                type="checkbox"
+                [checked]="selectedFilters.technologies.includes(technology)"
+                (change)="toggleStringFilter('technologies', technology, $event)"
+              />
+
+              <span>{{ technology }}</span>
+
+            </label>
+
+          </div>
+
+          <ng-template #noTechnologies>
+            <p class="no-options">No technology options found.</p>
+          </ng-template>
+
+        </div>
+
+
+        <button
+          type="button"
+          class="clear-filters-button"
+          (click)="clearDefaultFilters()"
+        >
+          Clear all default filters
+        </button>
+
+
+        <!-- EXPIRY -->
+        <div class="expiry-field">
+
+          <div class="form-group">
+
+            <label for="expiryDate">
+              Account expiry date
+            </label>
+
+            <input
+              id="expiryDate"
+              type="date"
+              formControlName="expiryDate"
+              [min]="minExpiryDate"
+            />
+
+            <small class="field-hint">
+              The account remains valid until the end of the
+              selected date. Leave blank for no expiry date.
+            </small>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- FORM FOOTER -->
+      <footer class="form-footer">
 
         <button
           type="button"
           class="btn-cancel"
-          (click)="cancel()">
+          (click)="cancel()"
+          [disabled]="isSaving"
+        >
           Cancel
         </button>
 
         <button
           type="submit"
           class="btn-save"
-          [disabled]="isSaving">
+          [disabled]="isSaving || isLoading"
+        >
 
-          {{ isSaving
-            ? 'Saving...'
-            : isEditMode
-              ? 'Update User'
-              : 'Create User' }}
+          <span *ngIf="isSaving" class="button-spinner"></span>
+
+          {{
+            isSaving
+              ? 'Saving...'
+              : isEditMode
+                ? 'Update User'
+                : 'Create User'
+          }}
 
         </button>
 
-      </div>
+      </footer>
 
     </form>
 

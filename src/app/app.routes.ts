@@ -113,14 +113,6 @@ export const routes: Routes = [
       ),
   },
 
-  {
-    path: 'admin/roles',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./admin/users/roles/roles').then(
-        (m) => m.RolesComponent
-      ),
-  },
 
 
   // USER MANAGEMENT - PROTECTED

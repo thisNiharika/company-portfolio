@@ -1,6 +1,14 @@
+
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, map, shareReplay } from 'rxjs';
+import {
+  BehaviorSubject,
+  Observable,
+  map,
+  shareReplay
+} from 'rxjs';
+
+import { API_BASE_URL } from '../auth/auth.constants';
 
 export interface PortfolioFilterState {
   years: number[];
@@ -52,8 +60,8 @@ export const EMPTY_PORTFOLIO_FILTERS: PortfolioFilterState = {
 @Injectable({ providedIn: 'root' })
 export class PortfolioFilterService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl =
-    'https://company-portfolio-api.onrender.com/projects';
+
+  private readonly apiUrl = `${API_BASE_URL}/projects`;
 
   private projectsRequest?: Observable<PortfolioProjectRecord[]>;
 
@@ -74,12 +82,18 @@ export class PortfolioFilterService {
               return response as PortfolioProjectRecord[];
             }
 
-            const data = (response as { data?: unknown } | null)?.data;
+            const data = (
+              response as { data?: unknown } | null
+            )?.data;
+
             return Array.isArray(data)
               ? data as PortfolioProjectRecord[]
               : [];
           }),
-          shareReplay({ bufferSize: 1, refCount: false })
+          shareReplay({
+            bufferSize: 1,
+            refCount: false
+          })
         );
     }
 
@@ -123,7 +137,11 @@ export class PortfolioFilterService {
       | { overview?: Record<string, unknown> }
       | undefined;
 
-    return (detailPage?.overview ?? project['overview'] ?? {}) as Record<string, unknown>;
+    return (
+      detailPage?.overview ??
+      project['overview'] ??
+      {}
+    ) as Record<string, unknown>;
   }
 
   getYear(project: PortfolioProjectRecord): number {
@@ -142,8 +160,11 @@ export class PortfolioFilterService {
 
   getLocations(project: PortfolioProjectRecord): string[] {
     const overview = this.getOverview(project);
+
     return this.toStringList(
-      overview['geoScope'] ?? overview['location'] ?? project['location'],
+      overview['geoScope'] ??
+      overview['location'] ??
+      project['location'],
       true
     );
   }
@@ -168,46 +189,83 @@ export class PortfolioFilterService {
   }
 
   getUniqueYears(projects: PortfolioProjectRecord[]): number[] {
-    return [...new Set(
-      projects.map(project => this.getYear(project)).filter(year => year > 0)
-    )].sort((a, b) => b - a);
+    return [
+      ...new Set(
+        projects
+          .map(project => this.getYear(project))
+          .filter(year => year > 0)
+      )
+    ].sort((a, b) => b - a);
   }
 
   getUniqueDomains(projects: PortfolioProjectRecord[]): string[] {
-    return this.unique(projects.flatMap(project => this.getDomains(project)));
+    return this.unique(
+      projects.flatMap(project => this.getDomains(project))
+    );
   }
 
   getUniqueClients(projects: PortfolioProjectRecord[]): string[] {
-    return this.unique(projects.flatMap(project => this.getClients(project)));
+    return this.unique(
+      projects.flatMap(project => this.getClients(project))
+    );
   }
 
   getUniqueLocations(projects: PortfolioProjectRecord[]): string[] {
-    return this.unique(projects.flatMap(project => this.getLocations(project)));
+    return this.unique(
+      projects.flatMap(project => this.getLocations(project))
+    );
   }
 
   getUniqueTechnologies(projects: PortfolioProjectRecord[]): string[] {
-    return this.unique(projects.flatMap(project => this.getTechnologies(project)));
+    return this.unique(
+      projects.flatMap(project => this.getTechnologies(project))
+    );
   }
 
-  matches(project: PortfolioProjectRecord, filters: PortfolioFilterState): boolean {
-    if (filters.years.length &&
-        !filters.years.includes(this.getYear(project))) {
+  matches(
+    project: PortfolioProjectRecord,
+    filters: PortfolioFilterState
+  ): boolean {
+    if (
+      filters.years.length &&
+      !filters.years.includes(this.getYear(project))
+    ) {
       return false;
     }
 
-    if (!this.matchesSelectedValues(filters.domains, this.getDomains(project))) {
+    if (
+      !this.matchesSelectedValues(
+        filters.domains,
+        this.getDomains(project)
+      )
+    ) {
       return false;
     }
 
-    if (!this.matchesSelectedValues(filters.clients, this.getClients(project))) {
+    if (
+      !this.matchesSelectedValues(
+        filters.clients,
+        this.getClients(project)
+      )
+    ) {
       return false;
     }
 
-    if (!this.matchesSelectedValues(filters.locations, this.getLocations(project))) {
+    if (
+      !this.matchesSelectedValues(
+        filters.locations,
+        this.getLocations(project)
+      )
+    ) {
       return false;
     }
 
-    if (!this.matchesSelectedValues(filters.technologies, this.getTechnologies(project))) {
+    if (
+      !this.matchesSelectedValues(
+        filters.technologies,
+        this.getTechnologies(project)
+      )
+    ) {
       return false;
     }
 
@@ -215,6 +273,7 @@ export class PortfolioFilterService {
 
     if (search) {
       const overview = this.getOverview(project);
+
       const searchable = [
         project.title,
         project.description,
@@ -244,22 +303,34 @@ export class PortfolioFilterService {
       return true;
     }
 
-    const normalizedActual = actual.map(value => this.normalize(value));
+    const normalizedActual = actual.map(value =>
+      this.normalize(value)
+    );
 
     return selected.some(value =>
       normalizedActual.includes(this.normalize(value))
     );
   }
 
-  private toStringList(value: unknown, splitStrings: boolean): string[] {
+  private toStringList(
+    value: unknown,
+    splitStrings: boolean
+  ): string[] {
     if (Array.isArray(value)) {
       return value
         .flatMap(item => {
-          if (typeof item === 'string' || typeof item === 'number') {
+          if (
+            typeof item === 'string' ||
+            typeof item === 'number'
+          ) {
             return [String(item)];
           }
 
-          if (item && typeof item === 'object' && 'name' in item) {
+          if (
+            item &&
+            typeof item === 'object' &&
+            'name' in item
+          ) {
             const name = (item as { name?: unknown }).name;
             return name ? [String(name)] : [];
           }
@@ -271,8 +342,13 @@ export class PortfolioFilterService {
     }
 
     if (typeof value === 'string') {
-      const values = splitStrings ? value.split(/[,;]+/) : [value];
-      return values.map(item => item.trim()).filter(Boolean);
+      const values = splitStrings
+        ? value.split(/[,;]+/)
+        : [value];
+
+      return values
+        .map(item => item.trim())
+        .filter(Boolean);
     }
 
     if (typeof value === 'number') {
@@ -284,12 +360,20 @@ export class PortfolioFilterService {
 
   private unique(values: string[]): string[] {
     const seen = new Set<string>();
+
     return values
       .map(value => value.trim())
       .filter(value => {
-        if (!value) return false;
+        if (!value) {
+          return false;
+        }
+
         const key = this.normalize(value);
-        if (seen.has(key)) return false;
+
+        if (seen.has(key)) {
+          return false;
+        }
+
         seen.add(key);
         return true;
       })
@@ -297,7 +381,9 @@ export class PortfolioFilterService {
   }
 
   private normalize(value: string): string {
-    return value.trim().toLowerCase().replace(/\s+/g, ' ');
+    return value
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, ' ');
   }
 }
-

@@ -1,101 +1,165 @@
 
 <div class="users-page">
 
-  <div class="users-header">
+  <!-- HEADER -->
+  <header class="users-header">
 
     <div>
       <h1>User Management</h1>
-      <p>Manage administrator accounts and user access.</p>
+
+      <p>
+        Manage Admin, Editor and Viewer accounts.
+      </p>
     </div>
 
-    <button class="add-user-btn" (click)="addUser()">
+    <button
+      *ngIf="canCreateUsers"
+      type="button"
+      class="add-user-btn"
+      (click)="addUser()"
+    >
       + Add User
     </button>
 
-  </div>
+  </header>
 
-  <div class="users-card">
+
+  <!-- USERS CARD -->
+  <section class="users-card">
 
     <div class="users-card-header">
+
       <h2>Users</h2>
-      <span>{{ users.length }} users</span>
+
+      <span>
+        {{ users.length }}
+        {{ users.length === 1 ? 'user' : 'users' }}
+      </span>
+
     </div>
 
-    <div *ngIf="isLoading" class="loading-state">
+
+    <!-- LOADING -->
+    <div
+      *ngIf="isLoading"
+      class="loading-state"
+    >
       Loading users...
     </div>
 
-    <div *ngIf="errorMessage && !isLoading" class="error-state">
+
+    <!-- ERROR -->
+    <div
+      *ngIf="errorMessage && !isLoading"
+      class="error-state"
+    >
+
       {{ errorMessage }}
 
-      <button type="button" (click)="loadUsers()">
+      <button
+        type="button"
+        (click)="loadUsers()"
+      >
         Retry
       </button>
+
     </div>
 
-    <div class="table-wrapper" *ngIf="!isLoading && !errorMessage">
+
+    <!-- TABLE -->
+    <div
+      class="table-wrapper"
+      *ngIf="!isLoading && !errorMessage"
+    >
 
       <table>
+
         <thead>
           <tr>
-            <th>User</th>
             <th>Username</th>
-            <!-- <th>Email</th> -->
             <th>Role</th>
             <th>Status</th>
+            <th>Expiry Date</th>
             <th class="actions-column">Actions</th>
           </tr>
         </thead>
+
 
         <tbody>
 
           <tr *ngFor="let user of users">
 
+            <!-- USERNAME -->
             <td>
-              <div class="user-name">{{ user.name }}</div>
+              <div class="user-name">
+                {{ user.username }}
+              </div>
             </td>
 
-            <td>{{ user.username }}</td>
 
-            <!-- <td>{{ user.email }}</td> -->
-
+            <!-- ROLE -->
             <td>
               <span class="role-badge">
                 {{ getRoleLabel(user.role) }}
               </span>
             </td>
 
+
+            <!-- STATUS -->
             <td>
               <span
                 class="status-badge"
-                [class.active]="user.status === 'active'"
-                [class.inactive]="user.status !== 'active'">
-
-                {{ user.status }}
-
+                [class.active]="user.isActive"
+                [class.inactive]="!user.isActive"
+              >
+                {{ user.isActive ? 'Active' : 'Inactive' }}
               </span>
             </td>
 
+
+            <!-- EXPIRY -->
+            <td>
+              {{
+                user.expiryDate
+                  ? (user.expiryDate | date:'mediumDate')
+                  : 'No expiry'
+              }}
+            </td>
+
+
+            <!-- ACTIONS -->
             <td class="actions-column">
 
-              <button
-                class="action-btn edit-btn"
-                type="button"
-                (click)="editUser(user)">
-                Edit
-              </button>
+              <ng-container *ngIf="canManageUser(user)">
 
-              <button
-                class="action-btn delete-btn"
-                type="button"
-                (click)="deleteUser(user)">
-                Delete
-              </button>
+                <button
+                  class="action-btn edit-btn"
+                  type="button"
+                  (click)="editUser(user)"
+                >
+                  Edit
+                </button>
+
+                <button
+                  class="action-btn delete-btn"
+                  type="button"
+                  (click)="deleteUser(user)"
+                >
+                  Delete
+                </button>
+
+              </ng-container>
+
+              <span *ngIf="!canManageUser(user)">
+                —
+              </span>
 
             </td>
 
           </tr>
 
+
+          <!-- EMPTY -->
           <tr *ngIf="users.length === 0">
             <td colspan="5" class="empty-state">
               No users found.
@@ -103,10 +167,11 @@
           </tr>
 
         </tbody>
+
       </table>
 
     </div>
 
-  </div>
+  </section>
 
 </div>

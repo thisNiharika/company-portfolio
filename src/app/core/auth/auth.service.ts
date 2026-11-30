@@ -4,21 +4,28 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 
+import { API_BASE_URL, AUTH_TOKEN_KEY } from './auth.constants';
+import { UserRole } from '../models/user';
+
 export interface LoginResponse {
   accessToken: string;
   tokenType: 'Bearer';
   expiresIn: number;
 }
 
+interface JwtPayload {
+  sub?: string;
+  username?: string;
+  role?: UserRole;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-
-  private readonly TOKEN_KEY = 'portfolio_access_token';
-
   readonly isAuthenticated = signal<boolean>(
-    !!localStorage.getItem(this.TOKEN_KEY)
+    typeof localStorage !== 'undefined' &&
+    !!localStorage.getItem(AUTH_TOKEN_KEY)
   );
 
   constructor(
@@ -27,30 +34,93 @@ export class AuthService {
   ) {}
 
   login(username: string, password: string): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(
-      'https://company-portfolio-api.onrender.com/auth/login',
-      { username, password }
-    ).pipe(
-      tap(response => {
-        localStorage.setItem(
-          this.TOKEN_KEY,
-          response.accessToken
-        );
+    return this.http
+      .post<LoginResponse>(
+        `${API_BASE_URL}/auth/login`,
+        { username, password }
+      )
+      .pipe(
+        tap(response => {
+          localStorage.setItem(
+            AUTH_TOKEN_KEY,
+            response.accessToken
+          );
 
-        this.isAuthenticated.set(true);
-      })
-    );
+          this.isAuthenticated.set(true);
+        })
+      );
   }
 
   getToken(): string | null {
-    return localStorage.getItem(this.TOKEN_KEY);
+    return localStorage.getItem(AUTH_TOKEN_KEY);
+  }
+
+  /**
+   * Read the current role from the JWT for frontend display.
+   * The backend remains responsible for enforcing permissions.
+   */
+  getCurrentRole(): UserRole | null {
+    const payload = this.getTokenPayload();
+    const role = payload?.role;
+
+    if (
+      role === 'admin' ||
+      role === 'editor' ||
+      role === 'viewer'
+    ) {
+      return role;
+    }
+
+    return null;
+  }
+
+  getCurrentUsername(): string | null {
+    return this.getTokenPayload()?.username ?? null;
+  }
+
+  private getTokenPayload(): JwtPayload | null {
+    const token = this.getToken();
+
+    if (!token) {
+      return null;
+    }
+
+    try {
+      const parts = token.split('.');
+
+      if (parts.length !== 3) {
+        return null;
+      }
+
+      const base64 = parts[1]
+        .replace(/-/g, '+')
+        .replace(/_/g, '/');
+
+      const binary = atob(base64);
+
+      const decoded = decodeURIComponent(
+        Array.from(binary)
+          .map(character =>
+            '%' +
+            character
+              .charCodeAt(0)
+              .toString(16)
+              .padStart(2, '0')
+          )
+          .join('')
+      );
+
+      return JSON.parse(decoded) as JwtPayload;
+    } catch {
+      return null;
+    }
   }
 
   logout(): void {
-    localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem(AUTH_TOKEN_KEY);
     this.isAuthenticated.set(false);
 
-    this.router.navigate(['/admin/login']);
+    void this.router.navigate(['/admin/login']);
   }
 
   isLoggedIn(): boolean {

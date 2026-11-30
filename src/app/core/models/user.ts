@@ -1,46 +1,40 @@
-export interface UserDefaultFilters {
-  year: number[];
-  domain: string[];
-  client: string[];
-  geoScope: string[];
-  technology: string[];
-}
 
-export interface Role {
-  id: string;
-  _id?: string;
-  name: string;
-  description?: string;
-  permissions?: string[];
-  isActive?: boolean;
+export type UserRole = 'admin' | 'editor' | 'viewer';
+
+export interface UserDefaultFilters {
+  years: number[];
+  domains: string[];
+  clients: string[];
+  locations: string[];
+  technologies: string[];
 }
 
 export interface User {
   id: string;
   _id?: string;
-  name: string;
   username: string;
-  role: Role | string;
+  role: UserRole;
   isActive: boolean;
   defaultFilters?: UserDefaultFilters;
+  expiryDate?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }
 
 export interface CreateUserPayload {
-  name: string;
   username: string;
   password: string;
-  role: string;
+  role: UserRole;
   isActive: boolean;
   defaultFilters?: UserDefaultFilters;
+  expiryDate?: string | null;
 }
 
 export interface UpdateUserPayload {
-  name?: string;
   username?: string;
   password?: string;
-  role?: string;
+  role?: UserRole;
   isActive?: boolean;
   defaultFilters?: UserDefaultFilters;
+  expiryDate?: string | null;
 }
