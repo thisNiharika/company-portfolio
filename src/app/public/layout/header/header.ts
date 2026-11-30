@@ -15,6 +15,20 @@ interface Technology {
   image: string;
   alt: string;
 }
+
+interface ViewerDefaultFilters {
+  years?: Array<number | string>;
+  domains?: string[];
+  clients?: string[];
+  locations?: string[];
+  technologies?: string[];
+}
+
+interface AuthTokenPayload {
+  username?: string;
+  role?: string;
+  defaultFilters?: ViewerDefaultFilters;
+}
 type FilterType =
     | 'year'
     | 'domain'
@@ -52,6 +66,8 @@ export class Header implements AfterViewInit, OnDestroy {
   private readonly authService = inject(AuthService);
   private routerEventsSubscription?: Subscription;
   private projectsSubscription?: Subscription;
+  private filterOptionsLoaded = false;
+  private viewerDefaultsAppliedToken: string | null = null;
   private applyButton?: HTMLButtonElement;
   private applyButtonListener?: () => void;
   private globalSearchInput?: HTMLInputElement;
@@ -402,10 +418,16 @@ resetLocations(): void {
     this.loadPortfolioFilterOptions();
 
     // The filter UI is rendered only on /portfolio. Re-bind after route changes.
+    // Also check for a newly logged-in Viewer when navigation completes.
     this.routerEventsSubscription = this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => {
-        requestAnimationFrame(() => this.bindPortfolioFilterDom());
+        requestAnimationFrame(() => {
+          this.ngZone.run(() => {
+            this.bindPortfolioFilterDom();
+            this.applyViewerDefaultsIfAvailable();
+          });
+        });
       });
 
     requestAnimationFrame(() => this.bindPortfolioFilterDom());
@@ -420,35 +442,164 @@ resetLocations(): void {
             this.portfolioFilterService.isPublished(project)
           );
 
-          this.years = this.portfolioFilterService.getUniqueYears(publishedProjects);
-          this.domains = this.portfolioFilterService.getUniqueDomains(publishedProjects);
-          this.agencies = this.portfolioFilterService.getUniqueClients(publishedProjects);
-          this.sortedAgencies = [...this.agencies];
-          this.locations = this.portfolioFilterService.getUniqueLocations(publishedProjects);
-          this.sortedLocations = [...this.locations];
+          // Defer template-bound updates until after the current render pass.
+          // This also handles a synchronous shareReplay emission without NG0100.
+          requestAnimationFrame(() => {
+            this.ngZone.run(() => {
+              this.years = this.portfolioFilterService.getUniqueYears(publishedProjects);
+              this.domains = this.portfolioFilterService.getUniqueDomains(publishedProjects);
+              this.agencies = this.portfolioFilterService.getUniqueClients(publishedProjects);
+              this.sortedAgencies = [...this.agencies];
+              this.locations = this.portfolioFilterService.getUniqueLocations(publishedProjects);
+              this.sortedLocations = [...this.locations];
 
-          const technologyNames =
-            this.portfolioFilterService.getUniqueTechnologies(publishedProjects);
+              const technologyNames =
+                this.portfolioFilterService.getUniqueTechnologies(publishedProjects);
 
-          this.techs = technologyNames.map(name => ({
-            name,
-            image: this.getTechnologyImage(name),
-            alt: name
-          }));
+              this.techs = technologyNames.map(name => ({
+                name,
+                image: this.getTechnologyImage(name),
+                alt: name
+              }));
 
-          // Keep selected values valid if the database options have changed.
-          this.selectedYears = this.selectedYears.filter(value => this.years.includes(value));
-          this.selectedDomains = this.selectedDomains.filter(value => this.domains.includes(value));
-          this.selectedAgencies = this.selectedAgencies.filter(value => this.agencies.includes(value));
-          this.selectedLocation = this.selectedLocation.filter(value => this.locations.includes(value));
-          this.selectedTech = this.selectedTech.filter(value =>
-            this.techs.some(item => item.name === value)
-          );
+              // Keep any existing selections valid if project options changed.
+              this.selectedYears = this.selectedYears.filter(value => this.years.includes(value));
+              this.selectedDomains = this.selectedDomains.filter(value => this.domains.includes(value));
+              this.selectedAgencies = this.selectedAgencies.filter(value => this.agencies.includes(value));
+              this.selectedLocation = this.selectedLocation.filter(value => this.locations.includes(value));
+              this.selectedTech = this.selectedTech.filter(value =>
+                this.techs.some(item => item.name === value)
+              );
+
+              this.filterOptionsLoaded = true;
+              this.applyViewerDefaultsIfAvailable();
+            });
+          });
         },
         error: error => {
           console.error('Unable to load portfolio filter options:', error);
         }
       });
+  }
+
+  private applyViewerDefaultsIfAvailable(): void {
+    const token = this.authService.getToken();
+
+    if (!token) {
+      this.viewerDefaultsAppliedToken = null;
+      return;
+    }
+
+    if (!this.filterOptionsLoaded || token === this.viewerDefaultsAppliedToken) {
+      return;
+    }
+
+    const payload = this.readTokenPayload(token);
+
+    if (!payload) {
+      console.warn('Unable to read the current login token payload.');
+      return;
+    }
+
+    // Only Viewer accounts have saved portfolio defaults.
+    this.viewerDefaultsAppliedToken = token;
+
+    if (payload.role?.toLowerCase() !== 'viewer') {
+      return;
+    }
+
+    const defaults = payload.defaultFilters ?? {};
+
+    // Match saved preferences against current options so the checkbox
+    // selections use the exact values available in the filter lists.
+    this.selectedYears = this.matchSavedYears(defaults.years, this.years);
+    this.selectedDomains = this.matchSavedStrings(defaults.domains, this.domains);
+    this.selectedAgencies = this.matchSavedStrings(defaults.clients, this.agencies);
+    this.selectedLocation = this.matchSavedStrings(defaults.locations, this.locations);
+    this.selectedTech = this.matchSavedStrings(
+      defaults.technologies,
+      this.techs.map(item => item.name)
+    );
+
+    this.updateClientList();
+    this.updateLocationList();
+
+    // Apply defaults to the portfolio immediately, not only to the checkboxes.
+    this.portfolioFilterService.applyFilters({
+      years: [...this.selectedYears],
+      domains: [...this.selectedDomains],
+      clients: [...this.selectedAgencies],
+      locations: [...this.selectedLocation],
+      technologies: [...this.selectedTech],
+      search: this.globalSearch
+    });
+
+    console.info('Applied saved Viewer portfolio filters for:', payload.username);
+  }
+
+  private readTokenPayload(token: string): AuthTokenPayload | null {
+    try {
+      const tokenParts = token.split('.');
+      if (tokenParts.length !== 3 || !tokenParts[1]) {
+        return null;
+      }
+
+      const base64 = tokenParts[1]
+        .replace(/-/g, '+')
+        .replace(/_/g, '/');
+      const paddedBase64 = base64.padEnd(
+        Math.ceil(base64.length / 4) * 4,
+        '='
+      );
+      const binary = atob(paddedBase64);
+      const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+      const json = new TextDecoder().decode(bytes);
+
+      return JSON.parse(json) as AuthTokenPayload;
+    } catch (error) {
+      console.error('Unable to decode login token payload:', error);
+      return null;
+    }
+  }
+
+  private matchSavedYears(
+    savedValues: Array<number | string> | undefined,
+    availableValues: number[]
+  ): number[] {
+    if (!Array.isArray(savedValues)) {
+      return [];
+    }
+
+    const available = new Set(availableValues);
+    return [...new Set(
+      savedValues
+        .map(value => Number(value))
+        .filter(value => Number.isFinite(value) && available.has(value))
+    )];
+  }
+
+  private matchSavedStrings(
+    savedValues: string[] | undefined,
+    availableValues: string[]
+  ): string[] {
+    if (!Array.isArray(savedValues)) {
+      return [];
+    }
+
+    const available = new Map(
+      availableValues.map(value => [this.normalizeFilterValue(value), value])
+    );
+
+    return [...new Set(
+      savedValues
+        .filter((value): value is string => typeof value === 'string')
+        .map(value => available.get(this.normalizeFilterValue(value)))
+        .filter((value): value is string => value !== undefined)
+    )];
+  }
+
+  private normalizeFilterValue(value: string): string {
+    return value.trim().toLowerCase().replace(/\s+/g, ' ');
   }
 
   private getTechnologyImage(name: string): string {
