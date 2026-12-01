@@ -24,7 +24,7 @@ interface User {
   id: string;
   username: string;
   role: string;
-  status: 'active' | 'inactive';
+  status: 'Active' | 'Inactive';
   expiryDate: string | null;
 }
 
@@ -67,7 +67,7 @@ export class UserListComponent implements OnInit {
             id: user._id || user.id || '',
             username: user.username,
             role: user.role,
-            status: user.isActive ? 'active' : 'inactive',
+            status: user.isActive ? 'Active' : 'Inactive',
             expiryDate: user.expiryDate ?? null
           }));
 

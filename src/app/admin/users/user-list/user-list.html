@@ -4,7 +4,7 @@
   <div class="users-header">
     <div>
       <h1>User Management</h1>
-      <p>Manage user accounts and access.</p>
+      <!-- <p>Manage user accounts and access.</p> -->
     </div>
 
     <button
@@ -68,8 +68,8 @@
             <td>
               <span
                 class="status-badge"
-                [class.active]="user.status === 'active'"
-                [class.inactive]="user.status === 'inactive'">
+                [class.active]="user.status === 'Active'"
+                [class.inactive]="user.status === 'Inactive'">
 
                 {{ user.status }}
 

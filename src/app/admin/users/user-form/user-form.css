@@ -18,8 +18,8 @@
 }
 
 .page-header,
-.form-card {
-  width: min(100%, 1100px);
+.form-card.add-user-form {
+  width: min(100%, 1440px);
   margin: 0 auto;
 }
 

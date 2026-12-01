@@ -13,24 +13,16 @@
     </button>
 
     <div class="page-heading">
-      <span class="page-eyebrow">USER MANAGEMENT</span>
 
       <h1>{{ isEditMode ? 'Edit User' : 'Create User' }}</h1>
 
-      <p>
-        {{
-          isEditMode
-            ? 'Update account information and Viewer preferences.'
-            : 'Create an account and assign the appropriate access.'
-        }}
-      </p>
     </div>
 
   </header>
 
 
   <!-- FORM CARD -->
-  <div class="form-card">
+  <div class="form-card add-user-form">
 
     <!-- LOADING -->
     <div *ngIf="isLoading" class="loading-state">
